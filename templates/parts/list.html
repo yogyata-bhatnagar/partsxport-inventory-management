@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Parts — PartsXport{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="text-warning mb-0">Parts Catalogue</h4>
+</div>
+
+<!-- ── AJAX Live Search ──────────────────────────────── -->
+<div class="mb-3 position-relative" style="max-width: 420px;">
+  <div class="input-group">
+    <span class="input-group-text bg-dark border-secondary text-muted">
+      <i class="bi bi-search"></i>
+    </span>
+    <input type="text" id="live-search-input" class="form-control"
+           placeholder="Live search parts..."
+           oninput="ajaxPartSearch(this.value)"
+           autocomplete="off">
+  </div>
+  <!-- Dropdown results -->
+  <div id="live-search-results" class="list-group position-absolute w-100"
+       style="z-index: 999; top: 100%; left: 0;"></div>
+</div>
+
+<!-- ── Category Filter (standard form submit) ────────── -->
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}"
+          {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+          {{ cat.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-warning">Filter</button>
+    <a href="{% url 'parts:list' %}" class="btn btn-outline-secondary ms-1">Clear</a>
+  </div>
+</form>
+
+<!-- ── Parts Table ───────────────────────────────────── -->
+<div class="card bg-dark border-secondary">
+  <div class="card-body p-0">
+    <table class="table table-dark table-hover mb-0">
+      <thead class="table-warning text-dark">
+        <tr>
+          <th>Part ID</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Compatible Vehicle</th>
+          <th>Price (₹)</th>
+          <th>Reorder Level</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for part in parts %}
+        <tr>
+          <td><code>{{ part.part_id }}</code></td>
+          <td>{{ part.name }}</td>
+          <td><span class="badge bg-secondary">{{ part.category }}</span></td>
+          <td class="text-muted small">{{ part.compatible_vehicle|default:"—" }}</td>
+          <td>₹{{ part.price }}</td>
+          <td>{{ part.reorder_level }}</td>
+          <td>
+            <a href="{% url 'parts:detail' part.part_id %}"
+               class="btn btn-sm btn-outline-warning">View</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No parts found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Close the live-search dropdown when clicking outside
+  document.addEventListener('click', function (e) {
+    const box = document.getElementById('live-search-results');
+    const inp = document.getElementById('live-search-input');
+    if (box && inp && !inp.contains(e.target) && !box.contains(e.target)) {
+      box.innerHTML = '';
+    }
+  });
+</script>
+{% endblock %}

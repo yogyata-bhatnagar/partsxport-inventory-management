@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card bg-dark border-secondary shadow">
+      <div class="card-body p-4">
+        <h4 class="text-warning fw-bold mb-4">Create Account</h4>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label text-light">First Name</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-6">
+              <label class="form-label text-light">Last Name</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-12">
+              <label class="form-label text-light">Username</label>
+              {{ form.username }}
+            </div>
+            <div class="col-12">
+              <label class="form-label text-light">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-12">
+              <label class="form-label text-light">Phone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-12">
+              <label class="form-label text-light">Password</label>
+              {{ form.password }}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100 fw-bold mt-4">
+            Create Account
+          </button>
+        </form>
+
+        <p class="text-muted text-center mt-3 mb-0">
+          Already have an account?
+          <a href="{% url 'accounts:login' %}" class="text-warning">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

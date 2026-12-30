@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Reports — PartsXport{% endblock %}
+
+{% block content %}
+<h4 class="text-warning mb-4"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</h4>
+
+<div class="row g-4">
+
+  {% if user.role == 'admin' or user.role == 'store_manager' %}
+  <!-- Inventory Snapshot -->
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="mb-3">
+          <i class="bi bi-box-seam fs-2 text-warning"></i>
+        </div>
+        <h6 class="text-light fw-bold">Inventory Snapshot</h6>
+        <p class="text-muted small flex-grow-1">
+          Full list of all parts and their current stock levels across every store,
+          with reorder status flagged.
+        </p>
+        <a href="{% url 'reports:csv_inventory' %}" class="btn btn-outline-warning btn-sm mt-2">
+          <i class="bi bi-download me-1"></i> Download CSV
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Shipments Report -->
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="mb-3">
+          <i class="bi bi-truck fs-2 text-info"></i>
+        </div>
+        <h6 class="text-light fw-bold">Shipments Report</h6>
+        <p class="text-muted small flex-grow-1">
+          All shipments with supplier, destination, status and part count.
+          Suppliers see only their own shipments.
+        </p>
+        <a href="{% url 'reports:csv_shipments' %}" class="btn btn-outline-info btn-sm mt-2">
+          <i class="bi bi-download me-1"></i> Download CSV
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if user.role == 'admin' or user.role == 'store_manager' %}
+  <!-- Low Stock Report -->
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="mb-3">
+          <i class="bi bi-exclamation-triangle fs-2 text-danger"></i>
+        </div>
+        <h6 class="text-light fw-bold">Low Stock Alert</h6>
+        <p class="text-muted small flex-grow-1">
+          Only parts currently below their reorder level, with the shortage
+          quantity calculated per store.
+        </p>
+        <a href="{% url 'reports:csv_low_stock' %}" class="btn btn-outline-danger btn-sm mt-2">
+          <i class="bi bi-download me-1"></i> Download CSV
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- PDF Invoice -->
+  <div class="col-md-12">
+    <div class="card bg-dark border-secondary">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-file-earmark-pdf fs-2 text-warning"></i>
+          <div>
+            <h6 class="text-light fw-bold mb-1">Shipment PDF Invoice</h6>
+            <p class="text-muted small mb-0">
+              Go to any <a href="{% url 'shipments:list' %}" class="text-warning">Shipment</a>,
+              open it, and click <strong class="text-light">Download PDF Invoice</strong>
+              to get a formatted invoice for that shipment.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

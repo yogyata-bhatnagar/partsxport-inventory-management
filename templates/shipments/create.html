@@ -1,0 +1,124 @@
+
+{% extends 'base.html' %}
+{% block title %}New Shipment — PartsXport{% endblock %}
+
+{% block content %}
+
+<h4 class="text-warning mb-4">Create New Shipment</h4>
+
+<div class="card bg-dark border-secondary" style="max-width: 700px;">
+  <div class="card-body">
+    <form method="post" id="shipment-form">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label text-light">Tracking ID</label>
+        <input type="text" name="tracking_id" class="form-control"
+               placeholder="e.g. TRK-2024-0031" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label text-light">Destination Store</label>
+        <select name="destination_store" class="form-select" required>
+          <option value="">— Select Store —</option>
+          {% for store in stores %}
+            <option value="{{ store.id }}">{{ store.name }} ({{ store.location }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label text-light">Origin Country</label>
+        <input type="text" name="origin_country" class="form-control"
+               placeholder="e.g. Germany">
+      </div>
+
+      <hr class="border-secondary">
+      <p class="text-light fw-bold">Parts</p>
+
+      <!-- Dynamic part rows -->
+      <div id="parts-container">
+        <div class="row g-2 mb-2 part-row">
+          <div class="col-7">
+            <select name="part_id" class="form-select">
+              <option value="">— Select Part —</option>
+              {% for part in parts %}
+                <option value="{{ part.id }}">{{ part.part_id }} — {{ part.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-3">
+            <input type="number" name="quantity" class="form-control"
+                   placeholder="Qty" min="1">
+          </div>
+
+          <div class="col-2">
+            <button type="button" class="btn btn-outline-danger w-100 remove-row">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="add-part-row" class="btn btn-outline-secondary btn-sm mb-4">
+        + Add Another Part
+      </button>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-warning fw-bold px-4">Create Shipment</button>
+        <a href="{% url 'shipments:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+
+      <!-- Part Recommendations Box: Added after submit button -->
+      <hr>
+      <div class="mt-3">
+        <label for="part-lookup" class="form-label">🛒 Get Part Recommendations</label>
+
+        <div class="input-group">
+          <input type="text" id="part-lookup" class="form-control"
+                 placeholder="Enter Part ID (e.g. P001)">
+
+          <button type="button" class="btn btn-outline-success"
+                  onclick="loadRecommendations(document.getElementById('part-lookup').value)">
+            Check
+          </button>
+        </div>
+
+        <div id="recommendations-container" class="mt-2"></div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+  // Clone a part row when "+ Add Another Part" is clicked
+  document.getElementById('add-part-row').addEventListener('click', function () {
+    const container = document.getElementById('parts-container');
+    const firstRow = container.querySelector('.part-row');
+    const newRow = firstRow.cloneNode(true);
+
+    // Clear values in the cloned row
+    newRow.querySelectorAll('select, input').forEach(el => el.value = '');
+    container.appendChild(newRow);
+  });
+
+  // Remove a part row
+  document.getElementById('parts-container').addEventListener('click', function (e) {
+    if (e.target.classList.contains('remove-row')) {
+      const rows = document.querySelectorAll('.part-row');
+
+      if (rows.length > 1) {
+        e.target.closest('.part-row').remove();
+      }
+    }
+  });
+</script>
+
+<!-- AI Recommendations JavaScript -->
+<script src="{{ STATIC_URL }}js/ai.js"></script>
+
+{% endblock %}

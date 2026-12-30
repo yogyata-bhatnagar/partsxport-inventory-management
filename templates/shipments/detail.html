@@ -1,0 +1,129 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ shipment.tracking_id }} — PartsXport{% endblock %}
+
+{% block content %}
+
+<!-- Back button and PDF Invoice button -->
+<div class="d-flex gap-2 mb-3">
+  <a href="{% url 'shipments:list' %}" class="btn btn-sm btn-outline-secondary">
+    ← Back to Shipments
+  </a>
+
+  <a href="{% url 'reports:pdf_shipment' shipment.tracking_id %}"
+     class="btn btn-sm btn-outline-warning">
+    <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Invoice
+  </a>
+</div>
+
+<div class="row g-4">
+
+  <!-- Shipment info -->
+  <div class="col-md-5">
+    <div class="card bg-dark border-secondary">
+      <div class="card-body">
+
+        <h5 class="text-warning">{{ shipment.tracking_id }}</h5>
+
+        <table class="table table-dark table-sm mt-3 mb-0">
+          <tr><td class="text-muted">Supplier</td>     <td>{{ shipment.supplier }}</td></tr>
+          <tr><td class="text-muted">Destination</td>  <td>{{ shipment.destination_store }}</td></tr>
+          <tr><td class="text-muted">Origin</td>       <td>{{ shipment.origin_country|default:"—" }}</td></tr>
+          <tr><td class="text-muted">Created</td>      <td>{{ shipment.created_at|date:"d M Y" }}</td></tr>
+
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              <span class="badge
+                {% if shipment.status == 'delivered' %}bg-success
+                {% elif shipment.status == 'in_transit' %}bg-info text-dark
+                {% elif shipment.status == 'cancelled' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {{ shipment.get_status_display }}
+              </span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Update status (supplier/admin only) -->
+        {% if user.role == 'supplier' or user.role == 'admin' %}
+        <form method="post"
+              action="{% url 'shipments:update_status' shipment.tracking_id %}"
+              class="mt-3">
+
+          {% csrf_token %}
+
+          <div class="input-group input-group-sm">
+            <select name="status" class="form-select form-select-sm bg-dark text-light border-secondary">
+
+              <option value="pending" {% if shipment.status == 'pending' %}selected{% endif %}>Pending</option>
+
+              <option value="in_transit" {% if shipment.status == 'in_transit' %}selected{% endif %}>In Transit</option>
+
+              <option value="delivered" {% if shipment.status == 'delivered' %}selected{% endif %}>Delivered</option>
+
+              <option value="cancelled" {% if shipment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+
+            </select>
+
+            <button class="btn btn-warning btn-sm" type="submit">Update</button>
+          </div>
+        </form>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Items in this shipment -->
+  <div class="col-md-7">
+    <div class="card bg-dark border-secondary">
+
+      <div class="card-header border-secondary">
+        <span class="fw-bold text-light">Parts in this Shipment</span>
+      </div>
+
+      <div class="card-body p-0">
+        <table class="table table-dark mb-0">
+
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Category</th>
+              <th>Quantity</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                <a href="{% url 'parts:detail' item.part.part_id %}"
+                   class="text-warning text-decoration-none">
+                  {{ item.part.name }}
+                </a>
+              </td>
+
+              <td>
+                <span class="badge bg-secondary">{{ item.part.category }}</span>
+              </td>
+
+              <td>{{ item.quantity }}</td>
+            </tr>
+
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-muted text-center">No items.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

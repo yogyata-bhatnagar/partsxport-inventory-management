@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Shipments — PartsXport{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="text-warning mb-0">Shipments</h4>
+  {% if user.role == 'supplier' or user.role == 'admin' %}
+  <a href="{% url 'shipments:create' %}" class="btn btn-warning btn-sm">
+    + New Shipment
+  </a>
+  {% endif %}
+</div>
+
+<!-- ── AJAX Live Tracker ──────────────────────────────── -->
+<div class="card bg-dark border-secondary mb-4">
+  <div class="card-header">🔍 Live Shipment Tracker</div>
+  <div class="card-body">
+    <div class="input-group" style="max-width: 450px;">
+      <input type="text" id="tracker-input" class="form-control"
+             placeholder="Enter Tracking ID (e.g. TRK-2024-0031)"
+             onkeydown="if(event.key==='Enter') trackShipment()">
+      <button class="btn btn-warning" onclick="trackShipment()">Track</button>
+    </div>
+    <div id="tracker-result"></div>
+  </div>
+</div>
+
+<!-- ── Shipments Table ───────────────────────────────── -->
+<div class="card bg-dark border-secondary">
+  <div class="card-body p-0">
+    <table class="table table-dark table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Tracking ID</th><th>Supplier</th>
+          <th>Destination</th><th>Origin</th>
+          <th>Status</th><th>Date</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td><code>{{ s.tracking_id }}</code></td>
+          <td class="text-muted small">{{ s.supplier }}</td>
+          <td>{{ s.destination_store }}</td>
+          <td class="text-muted small">{{ s.origin_country|default:"—" }}</td>
+          <td>
+            <span class="badge
+              {% if s.status == 'delivered' %}bg-success
+              {% elif s.status == 'in_transit' %}bg-info text-dark
+              {% elif s.status == 'cancelled' %}bg-danger
+              {% else %}bg-secondary{% endif %}">
+              {{ s.get_status_display }}
+            </span>
+          </td>
+          <td class="text-muted small">{{ s.created_at|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'shipments:detail' s.tracking_id %}"
+               class="btn btn-sm btn-outline-warning">Details</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No shipments found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

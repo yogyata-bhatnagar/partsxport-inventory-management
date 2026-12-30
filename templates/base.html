@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PartsXport{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<div class="d-flex" style="min-height: 100vh;">
+
+  <!-- ── Sidebar ───────────────────────────────────────── -->
+  <nav class="sidebar bg-dark border-end border-secondary d-flex flex-column p-3"
+       style="width: 230px; min-height: 100vh;">
+
+    <a href="{% url 'parts:list' %}" class="text-decoration-none mb-4">
+      <h5 class="text-warning fw-bold mb-0">⚙ PartsXport</h5>
+    </a>
+
+    <ul class="nav flex-column gap-1 flex-grow-1">
+
+      <li class="nav-item">
+        <a href="{% url 'parts:list' %}"
+           class="nav-link text-light {% if request.resolver_match.app_name == 'parts' %}active-link{% endif %}">
+          <i class="bi bi-box-seam me-2"></i> Parts
+        </a>
+      </li>
+
+      {% if user.role == 'admin' or user.role == 'store_manager' %}
+      <li class="nav-item">
+        <a href="{% url 'stores:dashboard' %}"
+           class="nav-link text-light {% if request.resolver_match.app_name == 'stores' %}active-link{% endif %}">
+          <i class="bi bi-speedometer2 me-2"></i>
+          {% if user.role == 'admin' %}Admin Dashboard{% else %}My Store{% endif %}
+        </a>
+      </li>
+      {% endif %}
+
+      <li class="nav-item">
+        <a href="{% url 'shipments:list' %}"
+           class="nav-link text-light {% if request.resolver_match.app_name == 'shipments' %}active-link{% endif %}">
+          <i class="bi bi-truck me-2"></i> Shipments
+        </a>
+      </li>
+
+      {% if user.role == 'supplier' or user.role == 'admin' %}
+      <li class="nav-item">
+        <a href="{% url 'shipments:create' %}" class="nav-link text-light">
+          <i class="bi bi-plus-circle me-2"></i> New Shipment
+        </a>
+      </li>
+      {% endif %}
+
+      <!-- Reports — Phase 7 (linked but placeholder for now) -->
+      <li class="nav-item">
+        <a href="{% url 'reports:index' %}" class="nav-link text-light
+           {% if request.resolver_match.app_name == 'reports' %}active-link{% endif %}">
+          <i class="bi bi-file-earmark-bar-graph me-2"></i> Reports
+        </a>
+      </li>
+
+    </ul>
+
+    <div class="mt-auto border-top border-secondary pt-3">
+      <small class="text-muted d-block">{{ user.get_full_name|default:user.username }}</small>
+      <small class="badge bg-warning text-dark">{{ user.get_role_display }}</small>
+      <a href="{% url 'accounts:logout' %}" class="nav-link text-danger mt-2">
+        <i class="bi bi-box-arrow-left me-1"></i> Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── Main content ──────────────────────────────────── -->
+  <div class="flex-grow-1 p-4">
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+</div>
+
+{% else %}
+  <div class="container py-5">
+    {% block auth_content %}{% endblock %}
+  </div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js — available on every page so dashboards and detail pages can use it -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% load static %}
+<script src="{% static 'js/ai.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

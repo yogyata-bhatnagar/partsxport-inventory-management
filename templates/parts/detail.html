@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ part.name }} — PartsXport{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="row g-4">
+
+    <!-- ── Left: Part Details ──────────────────────── -->
+    <div class="col-md-8">
+      <h4 class="text-warning">{{ part.name }}</h4>
+      <p class="text-muted mb-3">Part ID: <code>{{ part.part_id }}</code></p>
+
+      <table class="table table-bordered table-dark">
+        <tr><th style="width:35%">Category</th>          <td>{{ part.category }}</td></tr>
+        <tr><th>Price</th>                                <td>₹ {{ part.price }}</td></tr>
+        <tr><th>Reorder Level</th>                        <td>{{ part.reorder_level }} units</td></tr>
+        <tr><th>Compatible Vehicle</th>                   <td>{{ part.compatible_vehicle|default:"N/A" }}</td></tr>
+        <tr><th>Description</th>                          <td>{{ part.description|default:"—" }}</td></tr>
+      </table>
+
+      <a href="{% url 'parts:list' %}" class="btn btn-secondary btn-sm">← Back to Parts</a>
+    </div>
+
+    <!-- ── Right: Recommendations ─────────────────── -->
+    <div class="col-md-4">
+      <div class="card bg-dark border-success">
+        <div class="card-header bg-success text-white">
+          🛒 Frequently Ordered Together
+        </div>
+        <div class="card-body" id="recommendations-container">
+          <p class="text-muted small">Loading recommendations...</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── AI Demand Forecast ──────────────────────────── -->
+  <div class="card bg-dark border-primary mt-4">
+    <div class="card-header bg-primary text-white">
+      🔮 AI Demand Forecast (12-Month Prediction)
+    </div>
+    <div class="card-body" id="forecast-container">
+      <p class="text-muted small">Loading forecast...</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Chart.js is already loaded in base.html — call functions from ai.js
+  loadDemandForecast("{{ part.part_id }}");
+  loadRecommendations("{{ part.part_id }}");
+</script>
+{% endblock %}
